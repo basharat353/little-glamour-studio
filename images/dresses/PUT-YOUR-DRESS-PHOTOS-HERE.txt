@@ -1,0 +1,12 @@
+Put your own dress photos in this folder.
+
+Good filename examples (lowercase, words joined with dashes, describe the dress):
+  red-velvet-birthday-frock.jpg
+  white-embroidered-eid-dress.jpg
+  pink-tulle-party-wear-frock.webp
+
+Tips:
+- Size: about 1000-1200 px wide is enough. Keep each photo under 300 KB
+  (free tools: squoosh.app or tinypng.com).
+- Files ending in "-placeholder.svg" are demo images. Delete them after you
+  have removed the matching placeholder entries from dresses.js.

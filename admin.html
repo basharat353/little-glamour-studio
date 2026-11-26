@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin – Manage Dresses | Little Glamour Studio</title>
+  <meta name="description" content="Private local admin tool for managing dress images.">
+  <!-- Keep the admin page out of Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6c9d4">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+    <a class="skip-link" href="#main">Skip to content</a>
+  
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="index.html" aria-label="Little Glamour Studio home">
+          <img src="favicon.svg" alt="" width="40" height="40">
+          <span class="logo-text"><strong>Little Glamour</strong><span>Studio</span></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="main-nav" id="main-nav" aria-label="Main">
+          <ul>
+            <li><a href="index.html" data-nav="home">Home</a></li>
+            <li><a href="gallery.html" data-nav="gallery">Dress Gallery</a></li>
+            <li><a href="index.html#categories" data-nav="categories">Categories</a></li>
+            <li><a href="about.html" data-nav="about">About Us</a></li>
+            <li><a href="contact.html" data-nav="contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>Dress Manager</h1>
+        <p>Upload, edit and delete dresses for testing — then copy the ready-made code into <code>dresses.js</code> to publish them permanently.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="notice">
+          <strong>⚠️ Important — please read:</strong> Dresses you add here are saved only in <strong>this browser on this device</strong> (local storage). They are perfect for testing how a dress looks on the website, but <strong>visitors will NOT see them</strong>. To publish a dress for everyone, use the <a href="#publish">“Publish permanently”</a> section below. Browser storage is small (about 5 MB), so photos are automatically resized.
+        </div>
+
+        <div class="admin-layout mt-2">
+          <!-- ===== FORM ===== -->
+          <div class="card-box admin-form">
+            <h2 id="form-heading">Add a New Dress</h2>
+            <form id="dress-form" novalidate>
+              <input type="hidden" id="edit-id">
+              <div class="form-grid">
+                <div class="field">
+                  <span class="sr-only">Dress photo</span>
+                  <div class="dropzone" id="dropzone">
+                    <img id="preview" class="hidden" alt="Preview of selected photo">
+                    <div id="drop-text">📷 <strong>Click to choose a photo</strong><br><small>or drag &amp; drop (JPG, PNG, WebP)</small></div>
+                    <input type="file" id="photo" accept="image/*" aria-label="Choose dress photo">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="title">Dress title *</label>
+                  <input type="text" id="title" required maxlength="80" placeholder="e.g. Red Velvet Birthday Frock">
+                </div>
+                <div class="field">
+                  <label for="category">Category *</label>
+                  <select id="category" required></select>
+                </div>
+                <div class="field">
+                  <label for="color">Colour *</label>
+                  <input type="text" id="color" required maxlength="40" placeholder="e.g. Red, Gold">
+                </div>
+                <div class="field">
+                  <label for="alt">Image alt text <small>(for Google Images — leave empty to auto-create)</small></label>
+                  <input type="text" id="alt" maxlength="140" placeholder="e.g. Red velvet birthday frock for girls with gold bow">
+                </div>
+                <div class="field">
+                  <label for="description">Short fashion description *</label>
+                  <textarea id="description" required maxlength="500" placeholder="2–3 sentences in your own words: fabric, details, how to style it."></textarea>
+                </div>
+                <label class="checkbox"><input type="checkbox" id="featured"> Show in “Featured” on homepage</label>
+                <div class="hero-actions" style="justify-content:flex-start">
+                  <button type="submit" class="btn btn-primary" id="save-btn">Save Dress</button>
+                  <button type="button" class="btn btn-outline hidden" id="cancel-edit">Cancel Edit</button>
+                </div>
+                <div class="form-status" id="admin-status" role="status" aria-live="polite"></div>
+              </div>
+            </form>
+          </div>
+
+          <!-- ===== LISTS ===== -->
+          <div>
+            <div class="card-box">
+              <div class="card-meta">
+                <h2 style="margin:0">Your Test Dresses (<span id="local-count">0</span>)</h2>
+                <a class="btn btn-sm btn-outline" href="gallery.html">View on Gallery</a>
+              </div>
+              <p class="meta" style="font-size:.85rem;color:var(--muted);margin:8px 0 0">Browser storage used: <span id="storage-text">0 KB</span> of ~5 MB</p>
+              <div class="storage-meter"><span id="storage-bar"></span></div>
+              <div class="admin-list mt-2" id="local-list"></div>
+              <div class="admin-actions mt-2">
+                <button type="button" class="btn btn-sm btn-outline" id="backup-btn">⬇ Download Backup</button>
+                <label class="btn btn-sm btn-outline" for="import-file" style="cursor:pointer">⬆ Restore Backup</label>
+                <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+                <button type="button" class="btn btn-sm btn-danger" id="clear-all">Delete All Test Dresses</button>
+              </div>
+            </div>
+
+            <div class="card-box mt-2" id="publish">
+              <h2>Publish Permanently (visible to all visitors)</h2>
+              <ol class="steps">
+                <li>Click <strong>“Download All Photos”</strong>. Each photo downloads with an SEO-friendly filename (e.g. <code>red-velvet-birthday-frock.jpg</code>).</li>
+                <li>Move those photos into the website folder <code>images/dresses/</code>.</li>
+                <li>Click <strong>“Copy Code”</strong>, open <code>dresses.js</code> in Notepad / VS Code, and paste the code right after the line <code>const DRESSES = [</code>.</li>
+                <li>Add each new page link to <code>sitemap.xml</code> (copy the lines shown in the second box).</li>
+                <li>Save, then upload the website folder again to Netlify or GitHub. Done!</li>
+                <li>After publishing, you can delete the test dresses here so they are not shown twice in your browser.</li>
+              </ol>
+              <div class="admin-actions">
+                <button type="button" class="btn btn-sm btn-gold" id="download-all">⬇ Download All Photos</button>
+                <button type="button" class="btn btn-sm btn-primary" id="copy-code">📋 Copy Code</button>
+                <button type="button" class="btn btn-sm btn-outline" id="copy-sitemap">📋 Copy Sitemap Lines</button>
+              </div>
+              <label for="code-out" class="sr-only">Generated dresses.js code</label>
+              <textarea class="code-box mt-2" id="code-out" readonly placeholder="Add a test dress first — its code will appear here."></textarea>
+              <label for="sitemap-out" class="sr-only">Generated sitemap lines</label>
+              <textarea class="code-box mt-2" id="sitemap-out" readonly style="min-height:120px" placeholder="Sitemap lines will appear here."></textarea>
+            </div>
+
+            <div class="card-box mt-2">
+              <h2>Published Dresses (from dresses.js) — <span id="builtin-count">0</span></h2>
+              <p style="font-size:.9rem;color:var(--muted)">These are permanent and visible to everyone. To edit or delete one, open <code>dresses.js</code>, change or remove its <code>{ … }</code> block, and upload the site again. Remove the demo “placeholder” dresses once your real photos are added.</p>
+              <div class="admin-list" id="builtin-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="logo" href="index.html" aria-label="Little Glamour Studio home">
+            <img src="favicon.svg" alt="" width="40" height="40">
+            <span class="logo-text"><strong>Little Glamour</strong><span>Studio</span></span>
+          </a>
+          <p class="footer-about">A girls fashion inspiration gallery featuring original photographs of party wear, birthday, Eid and wedding dresses.</p>
+          <div class="socials">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.8a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.6a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg></a>
+            <a href="https://www.pinterest.com/" target="_blank" rel="noopener" aria-label="Pinterest"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-1.9 3.1-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1012 2z"/></svg></a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0022 12z"/></svg></a>
+          </div>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="gallery.html">Dress Gallery</a></li>
+            <li><a href="index.html#categories">Categories</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Categories</h3>
+          <ul id="footer-categories">
+            <li><a href="gallery.html?category=party-wear">Party Wear Dresses</a></li>
+            <li><a href="gallery.html?category=birthday">Birthday Dresses</a></li>
+            <li><a href="gallery.html?category=eid-collection">Eid Collection</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Information</h3>
+          <ul>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="disclaimer.html">Disclaimer</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span class="js-year">2026</span> Little Glamour Studio. All photographs are original. All rights reserved.</span>
+        <span>Fashion inspiration only — not an online store.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="dresses.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
+

@@ -1,0 +1,12 @@
+# robots.txt for Little Glamour Studio
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin.js
+
+# Allow Google Images to crawl dress photos
+User-agent: Googlebot-Image
+Allow: /images/
+
+# Replace with your real website address after publishing
+Sitemap: https://littleglamourstudio.netlify.app/sitemap.xml
